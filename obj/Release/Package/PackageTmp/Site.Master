@@ -1,0 +1,784 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.master.cs" Inherits="GSP_ManageApp.SiteMaster" %>
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <title>GSP Hostel Management - <asp:ContentPlaceHolder ID="TitleContent" runat="server" /></title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    
+    <style type="text/css">
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        /* ==================== HEADER ==================== */
+        .top-header {
+            background: linear-gradient(135deg, #ffffff 0%, #3498db 100%);
+            padding: 6px 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .left-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-name-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-name-container img {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            border-radius: 50%;
+            background: white;
+            padding: 4px;
+        }
+
+        .logo-name-container h1 {
+            font-size: 21px;
+            color: #2c3e50;
+            line-height: 1.2;
+            margin: 0;
+            font-weight: bold;
+        }
+
+        .logo-name-container h1 span {
+            color: mediumblue;
+            font-size: 10px;
+            display: block;
+            font-weight: 500;
+        }
+
+        /* Menu Toggle Button */
+        .menu-toggle {
+            background: #ff6b35;
+            color: white;
+            border: none;
+            font-size: 14px;
+            width: 35px;
+            height: 34px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .menu-toggle span {
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .menu-toggle .menu-text {
+            display: none;
+            margin-left: 5px;
+        }
+
+        .menu-toggle:hover {
+            width: 80px;
+            background: #ff5722;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 10px rgba(255,107,53,0.4);
+        }
+
+        .menu-toggle:hover .menu-text {
+            display: inline-block;
+        }
+
+        /* Right Section - Horizontal Layout */
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Role Image */
+        .role-image {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #ff6b35;
+            background: white;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .role-image:hover {
+            transform: scale(1.05);
+        }
+
+        /* User Info - White Color Text */
+        .user-info {
+            text-align: right;
+        }
+
+        .welcome-text {
+            font-size: 12px;
+            color: mistyrose;
+            font-weight: 500;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .welcome-text strong {
+            color: white;
+        }
+
+        .date-time {
+            font-size: 11px;
+            color: rgba(255,255,255,0.85);
+            margin-top: 2px;
+        }
+
+        /* Logout Button */
+        .btn-logout {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+            box-shadow: 0 3px 10px rgba(231,76,60,0.4);
+        }
+
+        /* ==================== MAIN CONTAINER ==================== */
+        .main-container {
+            display: flex;
+            margin: 15px;
+            gap: 20px;
+            min-height: calc(100vh - 65px);
+            transition: all 0.3s ease;
+        }
+
+        /* ==================== SIDEBAR ==================== */
+        .sidebar {
+            width: 260px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            position: sticky;
+            top: 65px;
+            height: fit-content;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar.hidden {
+            width: 0;
+            margin: 0;
+            padding: 0;
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            border-bottom: 1px solid #eee;
+        }
+
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            text-decoration: none;
+            color: #333;
+            transition: all 0.3s;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .sidebar-menu li a:hover {
+            background: #f8f9fa;
+            padding-left: 25px;
+            color: #ff6b35;
+        }
+
+        .sidebar-menu li.active a {
+            background: #ff6b35;
+            color: white;
+        }
+
+        .sidebar-menu li a span.menu-icon {
+            font-size: 18px;
+            margin-right: 12px;
+            width: 25px;
+            display: inline-block;
+        }
+
+        /* Exit and Settings at bottom */
+        .sidebar-menu.bottom-menu {
+            border-top: 1px solid #eee;
+            margin-top: 10px;
+            padding-top: 10px;
+        }
+
+        .exit-btn {
+            color: #e74c3c !important;
+        }
+
+        .exit-btn:hover {
+            background: #fdeaea !important;
+        }
+
+        /* ==================== CONTENT AREA ==================== */
+        .content-area {
+            flex: 1;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            overflow: auto;
+            transition: all 0.3s ease;
+        }
+
+        /* ==================== REFRESH BUTTON ==================== */
+        .refresh-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            z-index: 100;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .refresh-btn:hover {
+            background: #2980b9;
+            transform: scale(1.05);
+        }
+
+        /* ==================== MESSAGE BOX ==================== */
+        .message-box {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            display: none;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .message-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* ==================== MOBILE RESPONSIVE ==================== */
+        @media (max-width: 768px) {
+            /* Header */
+            .top-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 8px;
+                padding: 8px 15px;
+            }
+            
+            .left-section {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .logo-name-container img {
+                width: 45px;
+                height: 45px;
+            }
+            
+            .logo-name-container h1 {
+                font-size: 16px;
+            }
+            
+            .logo-name-container h1 span {
+                font-size: 9px;
+            }
+            
+            .menu-toggle {
+                width: 32px;
+                height: 32px;
+                font-size: 12px;
+            }
+            
+            .menu-toggle:hover {
+                width: 32px;
+            }
+            
+            .menu-toggle:hover .menu-text {
+                display: none;
+            }
+            
+            .user-section {
+                width: 100%;
+                justify-content: space-between;
+                gap: 8px;
+            }
+            
+            .role-image {
+                width: 38px;
+                height: 38px;
+            }
+            
+            .welcome-text {
+                font-size: 10px;
+            }
+            
+            .date-time {
+                font-size: 8px;
+            }
+            
+            .btn-logout {
+                padding: 4px 10px;
+                font-size: 10px;
+            }
+            
+            /* Main Container */
+            .main-container {
+                flex-direction: column;
+                margin: 10px;
+                gap: 10px;
+            }
+            
+            /* Sidebar */
+            .sidebar {
+                width: 100%;
+                position: static;
+                margin-bottom: 10px;
+            }
+            
+            .sidebar.hidden {
+                display: none;
+            }
+            
+            .sidebar-menu li a {
+                padding: 10px 15px;
+                font-size: 13px;
+            }
+            
+            .sidebar-menu li a span.menu-icon {
+                font-size: 16px;
+            }
+            
+            /* Content Area */
+            .content-area {
+                padding: 12px;
+            }
+            
+            /* ========== TABLES - HORIZONTAL SCROLL ========== */
+            .data-table, .rooms-grid, .complaints-grid, .data-grid, 
+            .grid-view, table:not(.no-scroll) {
+                display: block;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                white-space: nowrap;
+                width: 100%;
+            }
+            
+            .data-table th, .data-table td,
+            .rooms-grid th, .rooms-grid td,
+            .complaints-grid th, .complaints-grid td,
+            .data-grid th, .data-grid td,
+            .grid-view th, .grid-view td,
+            table th, table td {
+                padding: 8px 10px;
+                font-size: 11px;
+                white-space: nowrap;
+            }
+            
+            /* Grid Containers */
+            .grid-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            /* Cards Grid - 1 column */
+            .stats-grid, .charts-grid, .settings-cards, .form-grid {
+                grid-template-columns: 1fr !important;
+                gap: 10px;
+            }
+            
+            .stat-card {
+                padding: 12px;
+            }
+            
+            .stat-info h3 {
+                font-size: 12px;
+            }
+            
+            .stat-info .number {
+                font-size: 24px;
+            }
+            
+            .stat-icon {
+                font-size: 32px;
+            }
+            
+            /* Chart Cards */
+            .chart-card {
+                min-height: auto;
+                padding: 10px;
+            }
+            
+            .chart-title {
+                font-size: 14px;
+            }
+            
+            .chart-container {
+                min-height: 200px;
+            }
+            
+            canvas {
+                max-height: 180px !important;
+            }
+            
+            /* Forms */
+            .form-group label {
+                font-size: 12px;
+            }
+            
+            .form-control {
+                padding: 8px;
+                font-size: 12px;
+            }
+            
+            /* Buttons */
+            .btn, .action-link {
+                padding: 6px 12px;
+                font-size: 11px;
+            }
+            
+            .action-buttons {
+                flex-wrap: wrap;
+                gap: 8px;
+                justify-content: center;
+            }
+            
+            .add-button {
+                text-align: center;
+            }
+            
+            /* Section Titles */
+            .section-title {
+                font-size: 16px;
+                margin-bottom: 12px;
+            }
+            
+            /* Search Bar */
+            .search-bar, .action-bar {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .search-box, .filter-box {
+                width: 100%;
+            }
+            
+            /* Modal */
+            .modal-content, .details-content, .view-modal-content {
+                width: 90%;
+                margin: 20% auto;
+                padding: 15px;
+            }
+            
+            /* Toast Message */
+            .toast-message {
+                bottom: 15px;
+                right: 15px;
+                left: 15px;
+                text-align: center;
+                font-size: 12px;
+            }
+            
+            /* Refresh Button */
+            .refresh-btn {
+                bottom: 15px;
+                right: 15px;
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+        }
+
+        /* Extra Small Devices (phones, 480px and down) */
+        @media (max-width: 480px) {
+            .logo-name-container h1 {
+                font-size: 13px;
+            }
+            
+            .logo-name-container img {
+                width: 38px;
+                height: 38px;
+            }
+            
+            .welcome-text {
+                font-size: 9px;
+            }
+            
+            .date-time {
+                font-size: 7px;
+            }
+            
+            .btn-logout {
+                padding: 3px 8px;
+                font-size: 9px;
+            }
+            
+            .role-image {
+                width: 32px;
+                height: 32px;
+            }
+            
+            .data-table th, .data-table td {
+                padding: 6px 8px;
+                font-size: 10px;
+            }
+            
+            .stat-card {
+                padding: 10px;
+            }
+            
+            .stat-info .number {
+                font-size: 20px;
+            }
+            
+            .stat-icon {
+                font-size: 28px;
+            }
+            
+            .chart-title {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <asp:ScriptManager ID="ScriptManager1" runat="server"></asp:ScriptManager>
+
+        <!-- Header -->
+        <div class="top-header">
+            <div class="left-section">
+                <div class="logo-name-container">
+                    <asp:Image ID="imgLogo" runat="server" ImageUrl="~/Images/BOYS_LOGO.png" AlternateText="Logo" />
+                    <h1>SSRGSP BOYS HOSTEL<br /><span>Management System</span></h1>
+                </div>
+                
+                <button type="button" class="menu-toggle" onclick="toggleSidebar()">
+                    <span>☰</span>
+                    <span class="menu-text"> Menu</span>
+                </button>
+            </div>
+            
+            <div class="user-section">
+                <!-- Role Image -->
+                <asp:Image ID="imgRole" runat="server" CssClass="role-image" />
+                
+                <!-- User Info - White Color Text -->
+                <div class="user-info">
+                    <div class="welcome-text">
+                        Welcome <strong><asp:Label ID="lblWelcome" runat="server"></asp:Label></strong>
+                    </div>
+                    <div class="date-time">
+                        <asp:Label ID="lblDateTime" runat="server"></asp:Label>
+                    </div>
+                </div>
+                
+                <!-- Logout Button -->
+                <asp:Button ID="btnLogout" runat="server" Text="🚪 Logout" CssClass="btn-logout" OnClick="btnLogout_Click" />
+            </div>
+        </div>
+
+        <!-- Main Container -->
+        <div class="main-container">
+            <!-- Sidebar Menu -->
+            <div class="sidebar" id="sidebarMenu">
+                <ul class="sidebar-menu" id="mainMenu">
+                    <!-- Menu items will be loaded dynamically -->
+                </ul>
+                <!-- Settings and Exit at bottom -->
+                <ul class="sidebar-menu bottom-menu">
+                    <li id="liSettings" runat="server">
+                        <a href="Settings.aspx">
+                            <span class="menu-icon">⚙️</span>
+                            Settings
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="exitApplication(); return false;" class="exit-btn">
+                            <span class="menu-icon">🚪</span>
+                            Exit
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <asp:ContentPlaceHolder ID="MainContent" runat="server">
+                </asp:ContentPlaceHolder>
+            </div>
+        </div>
+
+        <!-- Floating Refresh Button -->
+        <asp:Button ID="btnRefresh" runat="server" Text="🔄 Refresh" CssClass="refresh-btn" OnClick="btnRefresh_Click" />
+
+        <!-- Message Box -->
+        <div id="messageBox" runat="server" class="message-box">
+            <asp:Label ID="lblMessage" runat="server"></asp:Label>
+        </div>
+
+        <script type="text/javascript">
+            function toggleSidebar() {
+                var sidebar = document.getElementById('sidebarMenu');
+                sidebar.classList.toggle('hidden');
+                var isHidden = sidebar.classList.contains('hidden');
+                localStorage.setItem('sidebarHidden', isHidden);
+            }
+
+            function loadSidebarState() {
+                var sidebar = document.getElementById('sidebarMenu');
+                var savedState = localStorage.getItem('sidebarHidden');
+                if (savedState === 'true') {
+                    sidebar.classList.add('hidden');
+                }
+            }
+
+            function updateTime() {
+                var now = new Date();
+                var options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                var date = now.toLocaleDateString('en-US', options);
+                var time = now.toLocaleTimeString('en-US');
+                var dateTimeElement = document.getElementById('<%= lblDateTime.ClientID %>');
+                if (dateTimeElement) {
+                    dateTimeElement.innerHTML = date + ' | ' + time;
+                }
+            }
+
+            function exitApplication() {
+                if (confirm('Are you sure you want to exit?\n\nYou will be logged out.')) {
+                    window.location.href = 'Login.aspx';
+                }
+            }
+
+            function loadMenu(role) {
+                var menuContainer = document.getElementById('mainMenu');
+                if (!menuContainer) return;
+
+                var menuItems = '';
+
+                if (role === 'Admin') {
+                    menuItems = `
+                        <li><a href="StudentDashboard.aspx"><span class="menu-icon">📊</span>Dashboard</a></li>
+                        <li><a href="StudentManagement.aspx"><span class="menu-icon">👨‍🎓</span>Students Management</a></li>
+                        <li><a href="RoomManagement.aspx"><span class="menu-icon">🏠</span>Rooms Management</a></li>
+                        <li><a href="Allocation.aspx"><span class="menu-icon">📌</span>Rooms Allocation</a></li>
+                        <li><a href="Complaints.aspx"><span class="menu-icon">📋</span>Complaints</a></li>
+                        <li><a href="Reports.aspx"><span class="menu-icon">📈</span>Reports</a></li>
+                    `;
+                } else if (role === 'Warden') {
+                    menuItems = `
+                        <li><a href="StudentDashboard.aspx"><span class="menu-icon">📊</span>Dashboard</a></li>
+                        <li><a href="StudentManagement.aspx"><span class="menu-icon">👨‍🎓</span>Students Management</a></li>
+                        <li><a href="RoomManagement.aspx"><span class="menu-icon">🏠</span>Rooms Management</a></li>
+                        <li><a href="Allocation.aspx"><span class="menu-icon">📌</span>Rooms Allocation</a></li>
+                        <li><a href="Complaints.aspx"><span class="menu-icon">📋</span>Complaints</a></li>
+                        <li><a href="Reports.aspx"><span class="menu-icon">📈</span>Reports</a></li>
+                    `;
+                } else if (role === 'Student') {
+                    menuItems = `
+                        <li><a href="StudentDashboard.aspx"><span class="menu-icon">📊</span>My Dashboard</a></li>
+                        <li><a href="Complaints.aspx"><span class="menu-icon">📋</span>My Complaints</a></li>
+                    `;
+                }
+
+                menuContainer.innerHTML = menuItems;
+            }
+
+            function setActiveMenu() {
+                var currentPage = window.location.pathname.split('/').pop();
+                var links = document.querySelectorAll('#mainMenu a');
+                for (var i = 0; i < links.length; i++) {
+                    var href = links[i].getAttribute('href');
+                    if (href === currentPage) {
+                        links[i].parentElement.classList.add('active');
+                    }
+                }
+            }
+
+            function showMessage(message, isSuccess) {
+                var msgBox = document.getElementById('<%= messageBox.ClientID %>');
+                var lblMsg = document.getElementById('<%= lblMessage.ClientID %>');
+                lblMsg.innerHTML = message;
+                msgBox.style.display = 'block';
+                msgBox.className = 'message-box ' + (isSuccess ? 'message-success' : 'message-error');
+                setTimeout(function () {
+                    msgBox.style.display = 'none';
+                }, 3000);
+            }
+
+            // Initialize
+            document.addEventListener('DOMContentLoaded', function() {
+                var userRole = '<%= Session["UserRole"] %>';
+                if (userRole && userRole !== '') {
+                    loadMenu(userRole);
+                    setActiveMenu();
+                }
+                loadSidebarState();
+                updateTime();
+                setInterval(updateTime, 1000);
+            });
+        </script>
+    </form>
+</body>
+</html>
